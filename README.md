@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="assets/banner.svg" width="100%" alt="Gagan Ahlawat — Backend & Agentic AI Engineer"/>
-</p>
+# Gagan Ahlawat
 
 Backend and Agentic AI engineer, dual-degree (B.Tech IT + MBA) student at ABV-IIITM Gwalior.
 I build agentic systems and the backends that carry them — multi-agent pipelines, local-LLM
