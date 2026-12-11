@@ -4,7 +4,9 @@ Backend and Agentic AI engineer. I build agentic systems and the backends that c
 multi-agent pipelines, local-LLM tooling, realtime collaboration. Dual-degree student at
 ABV-IIITM Gwalior (B.Tech IT + MBA).
 
-<img align="right" width="280" src="img/stats.svg" alt="2,019 contributions in 2026, 99 merged pull requests, 12 public repos of my own" />
+<!-- stats-card:begin -->
+<img align="right" width="280" src="img/stats.svg" alt="2,028 contributions in 2026, 99 merged pull requests, 12 public repos of my own" />
+<!-- stats-card:end -->
 
 - :telescope: &nbsp;Building **Valet**, a local agent that drives a Linux workstation by voice or text, with a Btrfs snapshot and a Landlock sandbox around every change
 - :bricks: &nbsp;Most of my code is **TypeScript**, then Python and JavaScript
@@ -34,6 +36,8 @@ ABV-IIITM Gwalior (B.Tech IT + MBA).
 > Contributions per month in 2026, as GitHub counts them. Regenerated nightly by the same
 > workflow that draws the card above.
 
+<!-- activity:begin -->
+
 ```
 Jan ███████████        132
 Feb ███                 33
@@ -48,10 +52,11 @@ Oct ████████            98
 Nov ██████████████████ 218
 ```
 
-December so far: 788 contributions in 11 days.
+December so far: 797 contributions in 12 days.
+<!-- activity:end -->
 
-Language mix by bytes across my own public repos, forks excluded: TypeScript 52%, Python 25%,
-JavaScript 14%, Go 6%.
+Language mix by bytes across my own public repos, forks excluded: <!-- langs:begin -->TypeScript 52%, Python 25%,
+JavaScript 14%, Go 6%<!-- langs:end -->.
 
 ## Things I've built
 
@@ -72,7 +77,9 @@ JavaScript 14%, Go 6%.
   <a href="https://x.com/_gagan_ahlawat_">x/@_gagan_ahlawat_</a>
 </p>
 
-<!-- figures read 11 Dec 2026: 2,019 contributions in 2026 (GitHub calendar), 99 merged PRs (GitHub search, public repos), 12 own public repos of 23 -->
+<!-- figures:begin -->
+<!-- figures read 12 Dec 2026: 2,028 contributions in 2026 (GitHub calendar), 99 merged PRs (GitHub search, public repos), 12 own public repos of 23 -->
+<!-- figures:end -->
 
 [docusage]: https://github.com/gagan-devv/docusage
 [CodeLink]: https://github.com/gagan-devv/CodeLink
