@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Refresh the figures on the profile README, from live data only.
 
-Writes two files:
+Writes three files:
 
-  img/stats.svg   the floated card: contributions this year, merged pull
-                  requests, own public repos, and the date it was measured
-  README.md       only the marked regions: the card's alt text, the monthly
-                  activity block, the language-mix list, and the figures note
+  img/stats.svg      the floated card: contributions this year, merged pull
+                     requests, own public repos, and the date it was measured
+  img/activity.svg   the wide card: the last 90 complete days, day by day
+  README.md          only the marked regions: the cards' alt text, the
+                     language-mix list, and the figures note
 
 Everything outside a `<!-- name:begin -->` / `<!-- name:end -->` pair is left
 byte for byte alone, so the prose stays exactly as it was written.
@@ -37,6 +38,7 @@ USER = "gagan-devv"
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 CARD = os.path.join(ROOT, "img", "stats.svg")
+ACTIVITY = os.path.join(ROOT, "img", "activity.svg")
 README = os.path.join(ROOT, "README.md")
 TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 
@@ -45,7 +47,7 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 MONTHS_FULL = ["January", "February", "March", "April", "May", "June", "July",
                "August", "September", "October", "November", "December"]
-BAR_FIELD = 18  # widest row of blocks in the activity chart
+WINDOW_DAYS = 90  # complete days drawn on the activity card, today excluded
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 WRAP = 93  # column the language-mix list wraps at
 
@@ -100,7 +102,7 @@ def api_public(url):
 
 # ----------------------------------------------------------------- contributions
 def contributions(year):
-    """({month number: contributions}, year total) from the public calendar.
+    """({month: contributions}, year total, {date: contributions}) from the calendar.
 
     The count for a day lives in a <tool-tip for="..."> keyed by that cell's id,
     not next to the cell in document order, so the two are joined by id. The sum
@@ -136,7 +138,7 @@ def contributions(year):
     for date, n in days.items():
         if date.startswith(str(year)):
             by_month[int(date[5:7])] = by_month.get(int(date[5:7]), 0) + n
-    return by_month, total
+    return by_month, total, days
 
 
 # --------------------------------------------------------------- merged requests
@@ -230,21 +232,144 @@ def card_md(year_total, year, prs, own_count):
             f'alt="{alt}" />\n')
 
 
-def activity_md(by_month, today):
-    done = [(m, by_month.get(m, 0)) for m in range(1, today.month)]
-    body = "\n\n"
-    if done:
-        widest = max(n for _, n in done) or 1
-        rows = []
-        for m, n in done:
-            blocks = int(n * BAR_FIELD / widest + 0.5)
-            bars = "█" * blocks
-            rows.append(f"{MONTHS[m - 1]} {bars:<{BAR_FIELD}} {n:>3}")
-        body += "```\n" + "\n".join(rows) + "\n```\n\n"
-    days = today.day
-    plural = "day" if days == 1 else "days"
-    return (f"{body}{MONTHS_FULL[today.month - 1]} so far: {by_month.get(today.month, 0):,} "
-            f"contributions in {days} {plural}.\n")
+def activity_window(days, today):
+    """The figures the activity card shows, over the complete days before today.
+
+    Today is left out on purpose: its count is still moving, so a card drawn
+    from it would show a half-finished day.
+    """
+    window = [today - dt.timedelta(days=n) for n in range(WINDOW_DAYS, 0, -1)]
+    missing = [d for d in window if d.isoformat() not in days]
+    if missing:
+        raise RuntimeError(f"calendar is missing {len(missing)} of the "
+                           f"{WINDOW_DAYS} days, last {missing[-1]}")
+    vals = [days[d.isoformat()] for d in window]
+    best_i = max(range(len(vals)), key=lambda i: (vals[i], i))
+    streak = 0
+    for v in reversed(vals):
+        if not v:
+            break
+        streak += 1
+    longest = run = 0
+    for v in vals:
+        run = run + 1 if v else 0
+        longest = max(longest, run)
+    return {"window": window, "vals": vals, "total": sum(vals),
+            "active": sum(1 for v in vals if v), "best": vals[best_i],
+            "best_day": window[best_i], "streak": streak, "longest": longest}
+
+
+def axis_top(best):
+    """A round top for the chart that leaves the best day a little headroom."""
+    want = best * 1.07
+    for step in (40, 60, 80, 100, 120, 160, 200, 240, 300, 400, 500,
+                 600, 800, 1000, 1200, 1600, 2000, 2400, 3000):
+        if step >= want:
+            return step
+    return int(-(-want // 1000) * 1000)
+
+
+def activity_alt(s):
+    best_day = s["best_day"]
+    return (f'{s["total"]:,} contributions in the last {WINDOW_DAYS} days, '
+            f'{s["active"]} active days, best day {s["best"]} on '
+            f'{best_day.day} {MONTHS[best_day.month - 1]}, '
+            f'{s["streak"]}-day current streak')
+
+
+def render_activity(s, measured):
+    """The wide card: a line over the last complete days, four figures on top."""
+    width, height = 880, 250
+    x0, x1, ytop, ybase = 46, 856, 100, 192
+    vals, window = s["vals"], s["window"]
+    n = len(vals)
+    top = axis_top(s["best"])
+
+    def px(i):
+        return x0 + i * (x1 - x0) / (n - 1)
+
+    def py(v):
+        return ybase - (v / top) * (ybase - ytop)
+
+    points = " ".join(f"{px(i):.1f},{py(v):.1f}" for i, v in enumerate(vals))
+    area = (f"M{x0:.1f},{ybase:.1f} L" + " L".join(
+        f"{px(i):.1f},{py(v):.1f}" for i, v in enumerate(vals))
+        + f" L{x1:.1f},{ybase:.1f} Z")
+
+    ticks = []
+    for month in sorted({d.month for d in window}):
+        idx = [i for i, d in enumerate(window) if d.month == month]
+        ticks.append((sum(px(i) for i in idx) / len(idx), MONTHS[month - 1]))
+    tick_svg = "".join(
+        f'<text x="{x:.1f}" y="212" text-anchor="middle" font-size="10" '
+        f'fill="#6e7681">{label}</text>' for x, label in ticks)
+
+    grid = []
+    for v in (0, top / 2, top):
+        y = py(v)
+        grid.append(f'<line x1="{x0}" y1="{y:.1f}" x2="{x1}" y2="{y:.1f}" '
+                    'stroke="#21262d" stroke-width="1" stroke-dasharray="3 4"/>')
+        grid.append(f'<text x="{x0 - 12}" y="{y + 3.4:.1f}" text-anchor="end" '
+                    f'font-size="9.5" fill="#6e7681">{v:,.0f}</text>')
+
+    best_day = s["best_day"]
+    bx, by = px(vals.index(s["best"])), py(s["best"])
+    pill_w, pill_h = 132, 19
+    pill_x, pill_y = bx - pill_w - 12, by + 16
+    pill = (f'<rect x="{pill_x:.1f}" y="{pill_y:.1f}" width="{pill_w}" '
+            f'height="{pill_h}" rx="9.5" fill="#0d1117" stroke="#30363d"/>'
+            f'<text x="{pill_x + pill_w / 2:.1f}" y="{pill_y + 13:.1f}" '
+            'text-anchor="middle" font-size="10" fill="#c9d1d9">'
+            f'Peak · {best_day.day} {MONTHS[best_day.month - 1]} · {s["best"]}</text>')
+
+    end = window[-1]
+    figures = [
+        (f'{s["total"]:,}',
+         f'contributions · {WINDOW_DAYS} days to {end.day} {MONTHS[end.month - 1]}'),
+        (str(s["active"]), "active days"),
+        (str(s["best"]), f'best day · {best_day.day} {MONTHS[best_day.month - 1]}'),
+        (str(s["streak"]), "current streak"),
+    ]
+    figures_svg = "".join(
+        f'<text x="{24 + i * 212}" y="66" font-size="26" font-weight="700" '
+        f'fill="#e6edf3">{big}</text>'
+        f'<text x="{24 + i * 212}" y="84" font-size="11" fill="#8b949e">{label}</text>'
+        for i, (big, label) in enumerate(figures))
+
+    stamp = f"MEASURED {measured.day} {MONTHS[measured.month - 1].upper()} {measured.year}"
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" font-family="{FONT}"
+     aria-label="{activity_alt(s)}">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0" r="1.15">
+      <stop offset="0" stop-color="#0e1922"/>
+      <stop offset="1" stop-color="#0d1117"/>
+    </radialGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="10" fill="url(#bg)" stroke="#30363d"/>
+  <text x="24" y="30" font-size="10" font-weight="600" letter-spacing="1.1" fill="#8b949e">CONTRIBUTION ACTIVITY · @GAGAN-DEVV</text>
+  <text x="{width - 24}" y="30" text-anchor="end" font-size="10" font-weight="600" letter-spacing="1.1" fill="#6e7681">{stamp}</text>
+  {figures_svg}
+  {"".join(grid)}
+  <path d="{area}" fill="url(#area)"/>
+  <polyline points="{points}" fill="none" stroke="#22d3ee" stroke-width="11" stroke-opacity="0.05" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="{points}" fill="none" stroke="#22d3ee" stroke-width="7" stroke-opacity="0.08" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="{points}" fill="none" stroke="#22d3ee" stroke-width="4" stroke-opacity="0.13" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="{points}" fill="none" stroke="#4ee2f5" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="{bx:.1f}" cy="{by:.1f}" r="3.2" fill="#0d1117" stroke="#22d3ee" stroke-width="1.8"/>
+  {pill}
+  {tick_svg}
+  <text x="24" y="236" font-size="10.5" fill="#6e7681">Longest streak {s["longest"]} days</text>
+  <text x="{width - 24}" y="236" text-anchor="end" font-size="10.5" fill="#6e7681">daily contributions</text>
+</svg>
+'''
+
+
+def activity_md(s):
+    return f'\n<img width="880" src="img/activity.svg" alt="{activity_alt(s)}" />\n'
 
 
 def langs_md(mix, prefix_len):
@@ -283,9 +408,9 @@ def main():
     today = dt.datetime.now(IST).date()
     year = today.year
 
-    year_total, by_month = None, None
+    year_total, by_month, daily = None, None, None
     try:
-        by_month, year_total = contributions(year)
+        by_month, year_total, daily = contributions(year)
     except Exception as exc:  # noqa: BLE001 - one bad source must not sink the rest
         warn(f"contribution calendar not usable this run: {exc}")
 
@@ -329,8 +454,20 @@ def main():
         readme = safe_swap(readme, "figures",
                            figures_md(year_total, year, prs, own_count,
                                       total_repos, today))
-    if year_total is not None:
-        readme = safe_swap(readme, "activity", activity_md(by_month, today))
+    activity = None
+    if daily is not None:
+        try:
+            activity = activity_window(daily, today)
+        except Exception as exc:  # noqa: BLE001
+            warn(f"activity card not usable this run: {exc}")
+
+    if activity is not None:
+        card = render_activity(activity, today)
+        previous = read(ACTIVITY) if os.path.exists(ACTIVITY) else ""
+        if card != previous:
+            write(ACTIVITY, card)
+            changed.append("img/activity.svg")
+        readme = safe_swap(readme, "activity", activity_md(activity))
     if mix:
         readme = safe_swap(readme, "langs", langs_md(mix, langs_prefix_len(readme)))
 
@@ -341,6 +478,11 @@ def main():
     if card_ready:
         print(f"card: {year_total:,} contributions in {year}, {prs} merged PRs, "
               f"{own_count} own repos of {total_repos}, measured {today}")
+    if activity is not None:
+        print(f"activity: {activity['total']:,} contributions over {WINDOW_DAYS} days "
+              f"to {activity['window'][-1]}, {activity['active']} active, "
+              f"best {activity['best']} on {activity['best_day']}, "
+              f"streak {activity['streak']}")
     if mix:
         print("languages: " + ", ".join(f"{n} {p}%" for n, p in mix))
     print("changed: " + (", ".join(changed) if changed else "nothing"))
