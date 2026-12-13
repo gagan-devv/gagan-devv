@@ -5,7 +5,7 @@ multi-agent pipelines, local-LLM tooling, realtime collaboration. Dual-degree st
 ABV-IIITM Gwalior (B.Tech IT + MBA).
 
 <!-- stats-card:begin -->
-<img align="right" width="280" src="img/stats.svg" alt="2,032 contributions in 2026, 99 merged pull requests, 12 public repos of my own" />
+<img align="right" width="280" src="img/stats.svg" alt="2,034 contributions in 2026, 99 merged pull requests, 12 public repos of my own" />
 <!-- stats-card:end -->
 
 - :telescope: &nbsp;Building **Valet**, a local agent that drives a Linux workstation by voice or text, with a Btrfs snapshot and a Landlock sandbox around every change
@@ -33,26 +33,11 @@ ABV-IIITM Gwalior (B.Tech IT + MBA).
 
 ## Coding activity
 
-> Contributions per month in 2026, as GitHub counts them. Regenerated nightly by the same
+> The last 90 days, day by day, as GitHub counts them. Redrawn nightly by the same
 > workflow that draws the card above.
 
 <!-- activity:begin -->
-
-```
-Jan ███████████        132
-Feb ███                 33
-Mar █████████          112
-Apr ██████              78
-May ███                 39
-Jun ████████████       147
-Jul █████████          112
-Aug ████████████████   195
-Sep ██████              67
-Oct ████████            98
-Nov ██████████████████ 218
-```
-
-December so far: 801 contributions in 12 days.
+<img width="880" src="img/activity.svg" alt="1,144 contributions in the last 90 days, 64 active days, best day 224 on 10 Dec, 9-day current streak" />
 <!-- activity:end -->
 
 Language mix by bytes across my own public repos, forks excluded: <!-- langs:begin -->TypeScript 52%, Python 25%,
@@ -78,7 +63,7 @@ JavaScript 14%, Go 6%<!-- langs:end -->.
 </p>
 
 <!-- figures:begin -->
-<!-- figures read 12 Dec 2026: 2,032 contributions in 2026 (GitHub calendar), 99 merged PRs (GitHub search, public repos), 12 own public repos of 23 -->
+<!-- figures read 13 Dec 2026: 2,034 contributions in 2026 (GitHub calendar), 99 merged PRs (GitHub search, public repos), 12 own public repos of 24 -->
 <!-- figures:end -->
 
 [docusage]: https://github.com/gagan-devv/docusage
