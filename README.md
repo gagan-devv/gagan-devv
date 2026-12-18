@@ -5,7 +5,7 @@ multi-agent pipelines, local-LLM tooling, realtime collaboration. Dual-degree st
 ABV-IIITM Gwalior (B.Tech IT + MBA).
 
 <!-- stats-card:begin -->
-<img align="right" width="280" src="img/stats.svg" alt="2,265 contributions in 2026, 100 merged pull requests, 12 public repos of my own" />
+<img align="right" width="280" src="img/stats.svg" alt="2,275 contributions in 2026, 105 merged pull requests, 12 public repos of my own" />
 <!-- stats-card:end -->
 
 - :telescope: &nbsp;Building **Valet**, a local agent that drives a Linux workstation by voice or text, with a Btrfs snapshot and a Landlock sandbox around every change
@@ -37,7 +37,7 @@ ABV-IIITM Gwalior (B.Tech IT + MBA).
 > workflow that draws the card above.
 
 <!-- activity:begin -->
-<img width="880" src="img/activity.svg" alt="1,370 contributions in the last 90 days, 67 active days, best day 273 on 10 Dec, 14-day current streak" />
+<img width="880" src="img/activity.svg" alt="1,378 contributions in the last 90 days, 67 active days, best day 273 on 10 Dec, 15-day current streak" />
 <!-- activity:end -->
 
 Language mix by bytes across my own public repos, forks excluded: <!-- langs:begin -->TypeScript 53%, Python 26%,
@@ -63,7 +63,7 @@ JavaScript 12%, Go 6%<!-- langs:end -->.
 </p>
 
 <!-- figures:begin -->
-<!-- figures read 18 Dec 2026: 2,265 contributions in 2026 (GitHub calendar), 100 merged PRs (GitHub search, public repos), 12 own public repos of 24 -->
+<!-- figures read 19 Dec 2026: 2,275 contributions in 2026 (GitHub calendar), 105 merged PRs (GitHub search, public repos), 12 own public repos of 24 -->
 <!-- figures:end -->
 
 [docusage]: https://github.com/gagan-devv/docusage
