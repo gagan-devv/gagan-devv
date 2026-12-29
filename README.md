@@ -37,7 +37,7 @@ ABV-IIITM Gwalior (B.Tech IT + MBA).
 > workflow that draws the card above.
 
 <!-- activity:begin -->
-<img width="880" src="img/activity.svg" alt="2,477 contributions in the last 90 days, 72 active days, best day 284 on 25 Dec, 24-day current streak" />
+<img width="880" src="img/activity.svg" alt="2,475 contributions in the last 90 days, 71 active days, best day 284 on 25 Dec, 0-day current streak" />
 <!-- activity:end -->
 
 Language mix by bytes across my own public repos, forks excluded: <!-- langs:begin -->TypeScript 57%, Python 26%,
@@ -63,7 +63,7 @@ JavaScript 11%, Go 5%<!-- langs:end -->.
 </p>
 
 <!-- figures:begin -->
-<!-- figures read 28 Dec 2026: 3,391 contributions in 2026 (GitHub calendar), 107 merged PRs (GitHub search, public repos), 13 own public repos of 25 -->
+<!-- figures read 29 Dec 2026: 3,391 contributions in 2026 (GitHub calendar), 107 merged PRs (GitHub search, public repos), 13 own public repos of 25 -->
 <!-- figures:end -->
 
 [docusage]: https://github.com/gagan-devv/docusage
