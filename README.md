@@ -5,7 +5,7 @@ multi-agent pipelines, local-LLM tooling, realtime collaboration. Dual-degree st
 ABV-IIITM Gwalior (B.Tech IT + MBA).
 
 <!-- stats-card:begin -->
-<img align="right" width="280" src="img/stats.svg" alt="3,419 contributions in 2026, 107 merged pull requests, 13 public repos of my own" />
+<img align="right" width="280" src="img/stats.svg" alt="0 contributions in 2027, 107 merged pull requests, 13 public repos of my own" />
 <!-- stats-card:end -->
 
 - :telescope: &nbsp;Building **Valet**, a local agent that drives a Linux workstation by voice or text, with a Btrfs snapshot and a Landlock sandbox around every change
@@ -63,7 +63,7 @@ JavaScript 11%, Go 5%<!-- langs:end -->.
 </p>
 
 <!-- figures:begin -->
-<!-- figures read 31 Dec 2026: 3,419 contributions in 2026 (GitHub calendar), 107 merged PRs (GitHub search, public repos), 13 own public repos of 25 -->
+<!-- figures read 1 Jan 2027: 0 contributions in 2027 (GitHub calendar), 107 merged PRs (GitHub search, public repos), 13 own public repos of 25 -->
 <!-- figures:end -->
 
 [docusage]: https://github.com/gagan-devv/docusage
